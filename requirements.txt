@@ -1,0 +1,19 @@
+# Core Web Framework
+Django>=4.2,<5.0
+
+# Database (PostgreSQL is highly recommended for production ERPs)
+psycopg2-binary>=2.9
+
+# PDF Generation (WeasyPrint is excellent for converting HTML templates to PDFs)
+WeasyPrint>=60.0
+
+# Image handling (Required for signatures/stamps and WeasyPrint)
+Pillow>=10.0
+
+# Gmail API Integration for Compliance Tracking
+google-api-python-client>=2.100.0
+google-auth-httplib2>=0.1.1
+google-auth-oauthlib>=1.1.0
+
+# Environment Variable Management (For keeping database credentials and API keys safe)
+python-dotenv>=1.0.0

@@ -1,0 +1,122 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Quotation QTN-{{ quotation.id|stringformat:"04d" }}</title>
+    <style>
+        @page { size: A4; margin: 15mm 20mm; }
+        body { font-family: Helvetica, Arial, sans-serif; font-size: 10pt; color: #333333; line-height: 1.5; }
+        
+        .header { width: 100%; border-bottom: 2px solid #1f497d; padding-bottom: 10px; margin-bottom: 20px; }
+        .company-name { color: #1f497d; font-size: 22pt; font-weight: bold; margin: 0; padding: 0; letter-spacing: 1px; }
+        .company-address { font-size: 9pt; color: #555555; margin-top: 4px; }
+        
+        .doc-title { text-align: center; font-size: 15pt; font-weight: bold; margin: 25px 0; letter-spacing: 1px; text-decoration: underline; }
+
+        .meta-table { width: 100%; margin-bottom: 30px; border-collapse: collapse; }
+        .meta-table td { vertical-align: top; }
+        .client-box { padding-right: 20px; }
+        .client-title { font-weight: bold; font-size: 10pt; color: #1f497d; margin-bottom: 5px; border-bottom: 1px solid #cccccc; padding-bottom: 2px; display: inline-block; }
+        
+        .items-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        .items-table th { background-color: #1f497d; color: #ffffff; padding: 8px; font-size: 9pt; text-align: left; border: 1px solid #1f497d; }
+        .items-table th.center { text-align: center; }
+        .items-table th.right { text-align: right; }
+        .items-table td { padding: 8px; border: 1px solid #dddddd; font-size: 9.5pt; vertical-align: top; }
+        .items-table td.center { text-align: center; }
+        .items-table td.right { text-align: right; }
+
+        .totals-container { width: 100%; }
+        .totals-table { width: 45%; float: right; border-collapse: collapse; }
+        .totals-table td { padding: 6px 8px; text-align: right; }
+        .totals-table td.label { text-align: left; font-weight: bold; color: #555555; border-bottom: 1px solid #eeeeee; }
+        .totals-table td.value { border-bottom: 1px solid #eeeeee; }
+        .totals-table tr.final td { border-top: 2px solid #1f497d; border-bottom: 2px solid #1f497d; font-size: 12pt; font-weight: bold; color: #1f497d; background-color: #f8f9fa; }
+
+        .signature-section { margin-top: 60px; width: 250px; float: left; }
+        .sig-company { font-weight: bold; font-size: 10pt; margin-bottom: 5px; color: #1f497d; }
+        .sig-img-container { height: 80px; margin-bottom: 5px; } 
+        .signature-line { border-top: 1px solid #333333; padding-top: 5px; font-weight: bold; font-size: 9pt; text-transform: uppercase; }
+        
+        .clearfix::after { content: ""; clear: both; display: table; }
+    </style>
+</head>
+<body>
+    <table class="header">
+        <tr>
+            <td>
+                <div class="company-name">RV ENGINEERING</div>
+                <div class="company-address">Block-J, H. No.-57, Palam Vihar Extention, Near Hanuman Mandir, Gurgaon, Haryana-122017</div>
+                <div class="company-address">Email: rve1613@gmail.com</div>
+            </td>
+        </tr>
+    </table>
+
+    <div class="doc-title">QUOTATION</div>
+
+    <table class="meta-table">
+        <tr>
+            <td class="client-box" style="width: 55%;">
+                <div class="client-title">Billed To:</div><br>
+                <strong>{{ quotation.client.company_name }}</strong><br>
+                {{ quotation.client.email }}
+            </td>
+            <td style="width: 45%; text-align: right; line-height: 1.6;">
+                <strong>Date:</strong> {{ quotation.created_at|date:"d/m/Y" }}<br>
+                <strong>Quote No:</strong> QTN-{{ quotation.id|stringformat:"04d" }}<br>
+                <strong>Project Site:</strong> {{ quotation.project.project_name }}
+            </td>
+        </tr>
+    </table>
+
+    <table class="items-table">
+        <thead>
+            <tr>
+                <th>ITEM DESCRIPTION</th>
+                <th class="center" style="width: 10%;">QTY</th>
+                <th class="right" style="width: 22%;">RATE (₹)</th>
+                <th class="right" style="width: 22%;">TOTAL (₹)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in quotation.items.all %}
+            <tr>
+                <td>{{ item.item }}</td>
+                <td class="center">{{ item.quantity }}</td>
+                <td class="right">{{ item.rate|floatformat:2 }}</td>
+                <td class="right">{{ item.total_price|floatformat:2 }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="totals-container clearfix">
+        <table class="totals-table">
+            <tr>
+                <td class="label">Subtotal:</td>
+                <td class="value">{{ quotation.subtotal|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <td class="label">GST (18%):</td>
+                <td class="value">{{ quotation.tax_amount|floatformat:2 }}</td>
+            </tr>
+            <tr class="final">
+                <td class="label">FINAL AMOUNT:</td>
+                <td class="value">₹{{ quotation.final_amount|floatformat:2 }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="signature-section">
+        <div class="sig-company">FOR RV ENGINEERING</div>
+        <div class="sig-img-container">
+            {% if signature_url %}
+                <img src="{{ signature_url }}" height="80" alt="Stamp & Signature">
+            {% else %}
+                <br><br><br><br>
+            {% endif %}
+        </div>
+        <div class="signature-line">Authorized Signatory</div>
+    </div>
+</body>
+</html>

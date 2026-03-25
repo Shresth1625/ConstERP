@@ -1,0 +1,58 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Driver Authorization</title>
+    <style>
+        @page { size: A4; margin: 2cm; }
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 12px; color: #2c3e50; line-height: 1.6; }
+        .header { text-align: center; border-bottom: 2px solid #2980b9; padding-bottom: 15px; margin-bottom: 30px; }
+        h1 { color: #2980b9; font-size: 24px; margin: 0 0 5px 0; letter-spacing: 1px; text-transform: uppercase; }
+        h2 { font-size: 12px; color: #7f8c8d; margin: 0; font-weight: normal; }
+        .title { text-align: center; font-size: 16px; font-weight: bold; text-decoration: underline; margin-bottom: 30px; letter-spacing: 1px; }
+        .date-row { text-align: right; margin-bottom: 30px; font-weight: bold; font-size: 12px;}
+        .content { font-size: 13px; text-align: justify; }
+        .highlight { background-color: #f1f2f6; padding: 2px 6px; font-weight: bold; border-radius: 3px; border: 1px solid #dcdde1; color: #2980b9; }
+        /* THIS MOVES THE STAMP TO THE LEFT */
+        .signature-box { margin-top: 80px; float: left; text-align: left; width: 250px; } 
+        .signature-box img { max-height: 70px; margin-bottom: 8px; }
+        .signature-line { border-top: 1px solid #2c3e50; padding-top: 5px; font-weight: bold; font-size: 11px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>RV ENGINEERING</h1>
+        <h2>Block-J, H. No.-57, Palam Vihar Extention, Near Hanuman Mandir, Gurgaon, Haryana-122017</h2>
+        <h2>Email: rve1613@gmail.com</h2>
+    </div>
+
+    <div class="date-row">Date: {{ auth.created_at|date:"d/m/Y" }}</div>
+
+    <div class="title">TO WHOMSOEVER IT MAY CONCERN</div>
+
+    <div class="content">
+        <p>
+            We hereby officially authorize <strong>Mr. {{ auth.driver_name }}</strong>, 
+            bearing Aadhaar Number <span class="highlight">{{ auth.aadhaar_number }}</span>, 
+            driving vehicle number <span class="highlight">{{ auth.vehicle_number }}</span>.
+        </p>
+        <p>
+            He is officially authorized by our administration for the purpose of <strong>{{ auth.purpose }}</strong> 
+            at our active project site located at <strong>{{ auth.project_site.project_name }}</strong>.
+        </p>
+        <p>
+            Please allow him the necessary access to the premises to complete this task. If you have any questions regarding this authorization, please contact our main office.
+        </p>
+    </div>
+
+    <div class="signature-box">
+        <div style="font-weight: bold; margin-bottom: 10px;">FOR RV ENGINEERING</div>
+        {% if signature_url %}
+            <img src="{{ signature_url }}" alt="Stamp & Signature">
+        {% else %}
+            <br><br><br><br>
+        {% endif %}
+        <div class="signature-line">Authorized Signatory</div>
+    </div>
+</body>
+</html>

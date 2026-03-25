@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white py-3">
+            <h4 class="mb-0 text-primary"><i class="bi bi-file-earmark-plus"></i> Create New Quotation</h4>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                
+                <h5 class="mb-3 border-bottom pb-2">Client & Project Details</h5>
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Select Client</label>
+                        {{ form.client }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Select Project Site</label>
+                        {{ form.project }}
+                    </div>
+                </div>
+
+                <h5 class="mb-3 border-bottom pb-2">Material / Equipment Items</h5>
+                {{ formset.management_form }}
+                <div id="formset-container">
+                    {% for item_form in formset %}
+                    <div class="row mb-3 align-items-end item-row">
+                        <div class="col-md-5">
+                            <label class="form-label text-muted small">Item Description</label>
+                            {{ item_form.item }}
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label text-muted small">Qty</label>
+                            {{ item_form.quantity }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label text-muted small">Rate (₹)</label>
+                            {{ item_form.rate }}
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label text-muted small">Delete</label><br>
+                            {{ item_form.DELETE }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="d-flex justify-content-between mt-4 border-top pt-3">
+                    <a href="/" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-success px-4"><i class="bi bi-save"></i> Save & Generate</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Add loading spinner to form submission
+    document.querySelector('form').addEventListener('submit', function() {
+        let btn = this.querySelector('button[type="submit"]');
+        // Change button text and add spinner
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Generating PDF...';
+        // Disable button to prevent double-clicks
+        btn.classList.add('disabled');
+        btn.style.pointerEvents = 'none';
+    });
+</script>
+{% endblock %}

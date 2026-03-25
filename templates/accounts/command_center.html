@@ -1,0 +1,164 @@
+﻿{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <h3 class="mb-1 fw-bold text-dark"><i class="bi bi-geo-alt-fill text-danger me-2"></i>Resource Command Center</h3>
+            <p class="text-muted mb-0">Live tracking of fleet deployments and personnel leave status.</p>
+        </div>
+        <div class="d-flex gap-3">
+            <div class="bg-white px-3 py-2 rounded-3 shadow-sm border border-success border-opacity-25">
+                <span class="text-muted small fw-bold d-block text-uppercase tracking-wide">Available Fleet</span>
+                <span class="fs-5 fw-bold text-success">{{ total_available }} Units</span>
+            </div>
+            <div class="bg-white px-3 py-2 rounded-3 shadow-sm border border-primary border-opacity-25">
+                <span class="text-muted small fw-bold d-block text-uppercase tracking-wide">Deployed Fleet</span>
+                <span class="fs-5 fw-bold text-primary">{{ total_deployed }} Units</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <h5 class="fw-bold mb-3"><i class="bi bi-cone-striped me-2 text-warning"></i>Active Deployments by Site</h5>
+            
+            <div class="row g-3">
+                {% for project in active_projects %}
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm h-100 border-top border-4 border-primary">
+                        <div class="card-body">
+                            <h6 class="fw-bold text-dark mb-1">{{ project.project_name }}</h6>
+                            <p class="text-muted small mb-3"><i class="bi bi-geo me-1"></i>{{ project.location|default:"Location not set" }}</p>
+                            
+                            {% if project.deployed_fleet.all %}
+                                <ul class="list-group list-group-flush">
+                                {% for driver in project.deployed_fleet.all %}
+                                    <li class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center border-0 border-bottom">
+                                        <div>
+                                            <span class="fw-medium text-dark d-block">{{ driver.name }}</span>
+                                            <span class="badge bg-light text-dark border">{{ driver.assigned_vehicle.registration_number|default:"No Vehicle Assigned" }}</span>
+                                        </div>
+                                        <form method="post" class="m-0 p-0">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="return">
+                                            <input type="hidden" name="driver_id" value="{{ driver.id }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger fw-bold shadow-sm" title="Recall to Yard">
+                                                <i class="bi bi-arrow-return-left me-1"></i>Recall
+                                            </button>
+                                        </form>
+                                    </li>
+                                {% endfor %}
+                                </ul>
+                            {% else %}
+                                <div class="text-center py-3 bg-light rounded-3">
+                                    <span class="text-muted small">No vehicles currently deployed here.</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center py-4">
+                    <p class="text-muted">No active projects found in the system.</p>
+                </div>
+                {% endfor %}
+            </div>
+
+            <h5 class="fw-bold mt-5 mb-3"><i class="bi bi-p-square-fill me-2 text-success"></i>Vehicles at Base / Yard</h5>
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        {% for driver in available_fleet %}
+                        <li class="list-group-item p-3 d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center">
+                                <div class="bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                    <i class="bi bi-truck"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-0 fw-bold">{{ driver.name }}</h6>
+                                    <span class="text-muted small">Vehicle: {{ driver.assigned_vehicle.registration_number|default:"No Vehicle Assigned" }}</span>
+                                </div>
+                            </div>
+                            
+                            <button class="btn btn-sm btn-success fw-bold px-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#dispatchModal{{ driver.id }}">
+                                Dispatch <i class="bi bi-send ms-1"></i>
+                            </button>
+                        </li>
+
+                        <div class="modal fade" id="dispatchModal{{ driver.id }}" tabindex="-1">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content border-0 shadow">
+                                    <form method="post">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="dispatch">
+                                        <input type="hidden" name="driver_id" value="{{ driver.id }}">
+                                        
+                                        <div class="modal-header bg-light border-0">
+                                            <h5 class="modal-title fw-bold text-dark"><i class="bi bi-send text-success me-2"></i>Dispatch {{ driver.name }}</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body p-4">
+                                            <label class="form-label fw-bold text-muted mb-2">Assign to Project Site:</label>
+                                            <select name="project_id" class="form-select form-select-lg" required>
+                                                <option value="" disabled selected>-- Select a site --</option>
+                                                {% for p in all_projects %}
+                                                    <option value="{{ p.id }}">{{ p.project_name }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="modal-footer border-0 bg-light">
+                                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                            <button type="submit" class="btn btn-success px-4">Confirm Dispatch</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <li class="list-group-item p-4 text-center text-muted">All vehicles are currently deployed or on leave!</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <h5 class="fw-bold mb-3"><i class="bi bi-calendar2-x me-2 text-danger"></i>Leave Roster (Away)</h5>
+            <div class="card border-0 shadow-sm border-top border-4 border-danger">
+                <div class="card-body p-0">
+                    <div class="p-3 bg-light border-bottom fw-bold text-muted small text-uppercase">Office Employees</div>
+                    <ul class="list-group list-group-flush mb-0">
+                        {% for emp in employees_on_leave %}
+                        <li class="list-group-item p-3 d-flex align-items-center">
+                            <i class="bi bi-person-circle text-muted fs-4 me-3"></i>
+                            <div>
+                                <h6 class="mb-0 fw-bold">{{ emp.name }}</h6>
+                                <span class="text-muted small">{{ emp.designation }}</span>
+                            </div>
+                        </li>
+                        {% empty %}
+                        <li class="list-group-item p-3 text-muted small text-center">No office staff on leave.</li>
+                        {% endfor %}
+                    </ul>
+
+                    <div class="p-3 bg-light border-bottom border-top fw-bold text-muted small text-uppercase">Drivers & Operators</div>
+                    <ul class="list-group list-group-flush">
+                        {% for driver in drivers_on_leave %}
+                        <li class="list-group-item p-3 d-flex align-items-center">
+                            <i class="bi bi-person-vcard text-muted fs-4 me-3"></i>
+                            <div>
+                                <h6 class="mb-0 fw-bold">{{ driver.name }}</h6>
+                                <span class="text-muted small">Vehicle: {{ driver.assigned_vehicle.registration_number|default:"No Vehicle Assigned" }}</span>
+                            </div>
+                        </li>
+                        {% empty %}
+                        <li class="list-group-item p-3 text-muted small text-center">No drivers on leave.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
